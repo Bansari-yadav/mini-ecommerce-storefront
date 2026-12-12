@@ -196,6 +196,7 @@ const checkoutMessage = document.querySelector("#checkout-message");
    FETCHING REAL PRODUCT DATA — already working, read this to understand it
    ========================================================================= */
 async function loadProducts() {
+  console.count("Product API fetch");
   // Step 1: tell the visitor something is happening, and clear old content.
   statusMessage.textContent = "Loading products…";
   productGrid.innerHTML = "";
@@ -290,6 +291,7 @@ function getVisibleProducts() {
    RENDERING PRODUCTS — already working, read this to understand it
    ========================================================================= */
 function renderProducts(list) {
+  console.count("Product grid render");
   productGrid.innerHTML = "";
 
   if (list.length === 0) {
@@ -337,6 +339,7 @@ function renderProducts(list) {
    your cart methods above need to produce.
    ========================================================================= */
 function renderCartSummary(items, total, count) {
+  console.count("Cart render");
   cartItemsEl.innerHTML = "";
 
   if (items.length === 0) {
@@ -412,37 +415,55 @@ document.querySelector("#cart-toggle").addEventListener("click", () => {
   document.querySelector("#cart-panel").scrollIntoView({ behavior: "smooth" });
 });
 
+
 /* =========================================================================
-   TODO 6: Checkout form validation and confirmation
+   Checkout form validation and confirmation
    ========================================================================= */
+
+checkoutForm.noValidate = true;
+
 checkoutForm.addEventListener("submit", (event) => {
-  // Always the first line in a form submit handler — stops the browser
-  // from doing its default "reload the page" behavior.
   event.preventDefault();
 
-  // TODO 6a: If the cart is empty (cart.items.length === 0), set
-  //          checkoutMessage.textContent to something like "Your cart is
-  //          empty — add something before checking out." and return early.
-  //          Tip: checkoutMessage.className = "checkout-message checkout-error";
-  //          adds the red error styling already defined in styles.css.
+  // Block checkout if the cart is empty.
+  if (cart.items.length === 0) {
+    checkoutMessage.textContent =
+      "Your cart is empty. Please add products before checking out.";
 
-  // TODO 6b: If the form isn't valid — checkoutForm.checkValidity() returns
-  //          true or false — show a validation error message the same way,
-  //          and return early. This catches empty required fields and a
-  //          malformed email automatically, since the inputs already have
-  //          type="email" and required attributes in index.html.
+    checkoutMessage.className =
+      "checkout-message checkout-error";
 
-  // TODO 6c: If we get this far, the order is good. Build a success
-  //          message using cart.getTotal() and cart.getItemCount(),
-  //          something like: "Thanks! Your order of X item(s) totaling
-  //          $Y has been placed." Set checkoutMessage.className to
-  //          "checkout-message checkout-success".
+    return;
+  }
 
-  // TODO 6d: Empty the cart (cart.items = []), call cart.render(), and
-  //          reset the form (checkoutForm.reset()) so it's ready for a
-  //          fresh order next time.
+  // Validate required fields and email.
+  if (!checkoutForm.checkValidity()) {
+    checkoutMessage.textContent =
+      "Please complete all required fields and enter a valid email.";
+
+    checkoutMessage.className =
+      "checkout-message checkout-error";
+
+    return;
+  }
+
+  // Save order details before clearing the cart.
+  const count = cart.getItemCount();
+  const total = cart.getTotal();
+
+  checkoutMessage.textContent =
+    `Thank you! Your order of ${count} item(s) totaling $${total.toFixed(2)} has been placed.`;
+
+  checkoutMessage.className =
+    "checkout-message checkout-success";
+
+  // Clear the cart and reset the form.
+  cart.items = [];
+  cart.render();
+  checkoutForm.reset();
 });
 
-/* ---- Kick things off ----------------------------------------------------- */
+/* ---- Kick things off ---- */
+
 loadProducts();
-cart.render(); // shows "Your cart is empty" immediately, before anything is added
+cart.render();
