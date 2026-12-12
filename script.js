@@ -1,3 +1,4 @@
+// Bansari Pragnesh Yadav — Final (Capstone) Lab Project
 /* =========================================================================
    Mini Store — STARTER FILES
    Web Development I — Capstone Project
@@ -27,10 +28,9 @@
    top of the real data, using product ids you can see by opening
    https://dummyjson.com/products yourself in a browser tab. */
 const demoOverrides = {
-  1: { onSale: true, salePrice: 89.99 },
+  1: { onSale: true, salePrice: 7.99 },
   4: { inStock: false },
-  7: { onSale: true, salePrice: 15.99 },
-  14: { inStock: false },
+  7: { onSale: true, salePrice: 99.99 }
 };
 
 let products = [];           // the fetched + merged catalog lives here once loaded
@@ -72,9 +72,27 @@ const cart = {
    * of this exact find-or-push pattern, applied to a different scenario.
    */
   addItem(product) {
-    // TODO: your code here
-  },
+  if (!product || !product.inStock) {
+    return;
+  }
 
+  const existing = this.items.find(
+    i => i.id === product.id
+  );
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    this.items.push({
+      id: product.id,
+      name: product.name,
+      price: effectivePrice(product),
+      quantity: 1
+    });
+  }
+
+  this.render();
+},
   /**
    * TODO 2: Decrease a cart item's quantity by 1.
    *
@@ -90,8 +108,25 @@ const cart = {
    *   - Don't forget to call `this.render()`.
    */
   decreaseItem(id) {
-    // TODO: your code here
-  },
+  const item = this.items.find(
+    i => i.id === id
+  );
+
+  if (!item) {
+    console.warn("Cart item not found.");
+    return;
+  }
+
+  item.quantity -= 1;
+
+  if (item.quantity <= 0) {
+    this.items = this.items.filter(
+      i => i.id !== id
+    );
+  }
+
+  this.render();
+},
 
   /**
    * TODO 3: Remove a cart item completely, regardless of its quantity.
@@ -100,8 +135,12 @@ const cart = {
    * without the matching id, plus a call to `this.render()`.
    */
   removeItem(id) {
-    // TODO: your code here
-  },
+  this.items = this.items.filter(
+    i => i.id !== id
+  );
+
+  this.render();
+},
 
   /**
    * TODO 4: Calculate the cart's grand total across every item.
@@ -113,9 +152,11 @@ const cart = {
    * for "combine every item in an array into one single number."
    */
   getTotal() {
-    // TODO: replace this line
-    return 0;
-  },
+  return this.items.reduce(
+    (sum, i) => sum + i.price * i.quantity,
+    0
+  );
+},
 
   /**
    * TODO 5: Calculate the total NUMBER of items in the cart.
@@ -127,10 +168,11 @@ const cart = {
    * instead of price times quantity.
    */
   getItemCount() {
-    // TODO: replace this line
-    return 0;
-  },
-
+  return this.items.reduce(
+    (sum, i) => sum + i.quantity,
+    0
+  );
+},
   // Provided for you — this turns your `items` array into the actual HTML
   // in the cart panel. You shouldn't need to change this function; call it
   // (via this.render()) any time your cart state changes.
