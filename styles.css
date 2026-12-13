@@ -283,3 +283,32 @@ main {
   color: #94a3b8;
   font-size: 0.85rem;
 }
+/* ===== Accessibility improvements ===== */
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+
+.cart-toggle,
+.add-to-cart-btn {
+  background: #0f766e;
+}
+
+.cart-toggle:hover,
+.add-to-cart-btn:hover:not(:disabled) {
+  background: #115e59;
+}
+
+.add-to-cart-btn:disabled {
+  background: #cbd5e1;
+  color: #475569;
+}
+
+.price-original,
+.site-footer {
+  color: #64748b;
+}
